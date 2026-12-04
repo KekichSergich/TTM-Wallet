@@ -2,7 +2,12 @@ import { getFromLocalStorage } from "../storage/storage.js";
 
 
 let cryptoNameInput = document.getElementById("cryptoName");
-let cryptoPairListOptions = getFromLocalStorage("CryptoListInfo");
+// Read the coin list at the moment it is needed, not once at page load:
+// on a first visit the list is still being downloaded when this module runs.
+function getCoinList() {
+    const list = getFromLocalStorage("CryptoListInfo");
+    return Array.isArray(list) ? list : [];
+}
 let cryptoInputs = document.querySelectorAll(".cryptoNameInputsForm");
 let uls = document.querySelectorAll(".dropdownOptionsUl");
 
@@ -31,7 +36,7 @@ cryptoInputs.forEach(input => {
 
 
 function makeDropDownArea(){
-    cryptoPairListOptions.forEach(coin =>{
+    getCoinList().forEach(coin =>{
         const li = document.createElement("li");
         li.textContent = coin.symbol;
         activeUl.append(li);
@@ -45,7 +50,7 @@ function makeDropDownArea(){
 function findCryptoByLetters(){
     let inputValue = activeInput?.value || "";
 
-    let filteredList = cryptoPairListOptions.filter(coin =>
+    let filteredList = getCoinList().filter(coin =>
         coin.symbol.toLowerCase().startsWith(inputValue.toLowerCase())
     );
     
@@ -87,7 +92,7 @@ function setClickedListItemAsInputValue(){
 
 function setCryptoPairPriceAndImage(targetName){
     if (checkIfInputValueIsSet == true){
-        cryptoPairListOptions.forEach(coin => {
+        getCoinList().forEach(coin => {
             if (coin.symbol == targetName){
                 priceInput.value = coin.current_price;
                 imageInput.value = coin.image;

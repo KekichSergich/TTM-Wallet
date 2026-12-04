@@ -3,8 +3,12 @@ export async function getCryptoPairsList() {
   
     try {
       const response = await fetch(url);
+      if (!response.ok) {
+        // e.g. 429 when the free CoinGecko API rate limit is hit
+        throw new Error(`CoinGecko responded with ${response.status}`);
+      }
       const data = await response.json();
-      return data;
+      return Array.isArray(data) ? data : [];
     } catch (error) {
       console.error("Error fetching crypto list:", error);
       return [];
